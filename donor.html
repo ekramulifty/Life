@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeFlow | Donor Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B;
+    --red-deep: #8B0000;
+    --red-light: #E74C3C;
+    --cream: #FDF6EC;
+    --warm: #FAF0E6;
+    --dark: #1A0A0A;
+    --mid: #3D1515;
+    --text: #2C1810;
+    --muted: #8B6355;
+    --gold: #C9A84C;
+    --white: #FFFFFF;
+    --success: #27AE60;
+    --card-bg: rgba(255,255,255,0.92);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(192,57,43,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(139,0,0,0.06) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    background: linear-gradient(135deg, var(--red-deep) 0%, var(--red) 100%);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+    box-shadow: 0 4px 24px rgba(139,0,0,0.3);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Playfair Display', serif;
+    color: white; font-size: 1.5rem; font-weight: 900;
+    text-decoration: none;
+  }
+  .nav-brand span { color: var(--gold); }
+  .nav-drop { font-size: 1.6rem; }
+  .nav-links { display: flex; gap: 1rem; align-items: center; }
+  .nav-links a {
+    color: rgba(255,255,255,0.85); text-decoration: none;
+    font-size: 0.9rem; font-weight: 500;
+    padding: 0.4rem 1rem; border-radius: 20px;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,0.15); color: white; }
+  .nav-links a.active { background: var(--gold); color: var(--dark); }
+
+  /* HERO */
+  .hero {
+    position: relative; z-index: 1;
+    padding: 4rem 2rem 2rem;
+    text-align: center;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    color: var(--red-deep); line-height: 1.15;
+    margin-bottom: 0.8rem;
+  }
+  .hero p { color: var(--muted); font-size: 1.05rem; max-width: 520px; margin: 0 auto 2rem; }
+  .hero-badges { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .badge {
+    background: var(--white); border: 2px solid var(--red-light);
+    color: var(--red); padding: 0.35rem 1rem; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 600;
+  }
+
+  /* TABS */
+  .tab-container { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; padding: 0 1.5rem 4rem; }
+  .tabs {
+    display: flex; gap: 0; background: var(--white);
+    border-radius: 16px 16px 0 0; overflow: hidden;
+    border: 1px solid rgba(192,57,43,0.15); border-bottom: none;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+  }
+  .tab-btn {
+    flex: 1; padding: 1rem; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+    background: var(--warm); color: var(--muted);
+    transition: all 0.3s; border-bottom: 3px solid transparent;
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  }
+  .tab-btn.active { background: var(--white); color: var(--red); border-bottom: 3px solid var(--red); }
+  .tab-btn:hover:not(.active) { background: rgba(192,57,43,0.05); }
+
+  /* PANELS */
+  .panel {
+    background: var(--white); border-radius: 0 0 16px 16px;
+    padding: 2.5rem; display: none;
+    border: 1px solid rgba(192,57,43,0.15); border-top: none;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    animation: fadeUp 0.3s ease;
+  }
+  .panel.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 0.82rem; font-weight: 600; color: var(--mid); text-transform: uppercase; letter-spacing: 0.05em; }
+  input, select {
+    border: 1.5px solid #E8D5CF; border-radius: 10px;
+    padding: 0.75rem 1rem; font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; color: var(--text);
+    background: var(--cream); outline: none; transition: all 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--red); background: white; box-shadow: 0 0 0 3px rgba(192,57,43,0.1); }
+  input::placeholder { color: #C0A898; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--red) 0%, var(--red-deep) 100%);
+    color: white; border: none; padding: 0.9rem 2.5rem;
+    border-radius: 12px; font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+    transition: all 0.25s; box-shadow: 0 4px 16px rgba(192,57,43,0.35);
+    width: 100%; margin-top: 1rem;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(192,57,43,0.4); }
+  .btn-primary:active { transform: none; }
+
+  /* SEARCH */
+  .search-row { display: flex; gap: 1rem; margin-bottom: 2rem; }
+  .search-row input, .search-row select { flex: 1; }
+  .btn-search {
+    background: var(--red); color: white; border: none;
+    padding: 0.75rem 1.5rem; border-radius: 10px; cursor: pointer;
+    font-weight: 600; font-size: 0.95rem; white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .btn-search:hover { background: var(--red-deep); }
+
+  /* RESULTS */
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
+  .result-card {
+    background: var(--cream); border-radius: 14px; padding: 1.5rem;
+    border: 1.5px solid rgba(192,57,43,0.12);
+    transition: all 0.25s; position: relative; overflow: hidden;
+  }
+  .result-card:hover { border-color: var(--red); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+  .result-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+  }
+  .blood-badge {
+    display: inline-block; background: var(--red); color: white;
+    font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700;
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1rem; box-shadow: 0 4px 12px rgba(192,57,43,0.3);
+  }
+  .result-name { font-weight: 600; font-size: 1rem; margin-bottom: 0.2rem; }
+  .result-detail { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0; }
+  .result-hospital {
+    background: rgba(192,57,43,0.08); border-left: 3px solid var(--red);
+    padding: 0.5rem 0.8rem; border-radius: 0 8px 8px 0;
+    font-size: 0.8rem; color: var(--red-deep); font-weight: 600;
+    margin-top: 0.8rem;
+  }
+  .no-results {
+    text-align: center; padding: 3rem;
+    color: var(--muted); font-size: 1rem;
+  }
+  .no-results .icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--success); color: white;
+    padding: 1rem 1.5rem; border-radius: 12px;
+    font-weight: 500; display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    z-index: 9999; animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* PROFILE */
+  .profile-card {
+    background: linear-gradient(135deg, var(--red-deep), var(--red));
+    border-radius: 16px; padding: 2rem; color: white;
+    display: flex; gap: 1.5rem; align-items: center;
+    margin-bottom: 2rem;
+  }
+  .profile-avatar {
+    width: 72px; height: 72px; background: rgba(255,255,255,0.2);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; flex-shrink: 0; border: 3px solid var(--gold);
+  }
+  .profile-info h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 0.3rem; }
+  .profile-info p { opacity: 0.8; font-size: 0.85rem; }
+  .profile-blood {
+    margin-left: auto; font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900; color: var(--gold);
+    text-align: center;
+  }
+  .profile-blood small { display: block; font-size: 0.65rem; font-family: 'DM Sans', sans-serif; opacity: 0.8; margin-top: -4px; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; color: var(--red-deep);
+    margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.6rem;
+  }
+
+  .logout-btn {
+    background: none; border: 1.5px solid rgba(255,255,255,0.4);
+    color: white; padding: 0.4rem 1rem; border-radius: 8px;
+    cursor: pointer; font-size: 0.8rem; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { background: rgba(255,255,255,0.15); }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .search-row { flex-direction: column; }
+    .hero h1 { font-size: 1.8rem; }
+    nav { padding: 0 1rem; }
+    .tab-container { padding: 0 1rem 3rem; }
+    .panel { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="hospital.html">🩸 Life<span>Flow</span></a>
+  <div class="nav-links">
+    <a href="donor.html" class="active">Donor</a>
+    <a href="hospital.html">Hospital</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Donor Portal 🩸</h1>
+  <p>রক্তদান করুন, জীবন বাঁচান। রেজিস্ট্রেশন করুন এবং রক্তের তথ্য খুঁজুন।</p>
+  <div class="hero-badges">
+    <span class="badge">✅ Free Registration</span>
+    <span class="badge">🔍 Blood Search</span>
+    <span class="badge">🏥 Hospital Info</span>
+  </div>
+</div>
+
+<div class="tab-container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('register')">📝 রেজিস্ট্রেশন</button>
+    <button class="tab-btn" onclick="switchTab('login')">🔑 লগইন</button>
+    <button class="tab-btn" onclick="switchTab('search')">🔍 রক্ত খুঁজুন</button>
+    <button class="tab-btn" id="profileTab" onclick="switchTab('profile')" style="display:none">👤 প্রোফাইল</button>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="panel active" id="panel-register">
+    <div class="section-title">📝 নতুন ডোনার রেজিস্ট্রেশন</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>পুরো নাম *</label>
+        <input type="text" id="reg-name" placeholder="আপনার নাম লিখুন">
+      </div>
+      <div class="form-group">
+        <label>ইমেইল *</label>
+        <input type="email" id="reg-email" placeholder="email@example.com">
+      </div>
+      <div class="form-group">
+        <label>ফোন নম্বর *</label>
+        <input type="tel" id="reg-phone" placeholder="01XXXXXXXXX">
+      </div>
+      <div class="form-group">
+        <label>রক্তের গ্রুপ *</label>
+        <select id="reg-blood">
+          <option value="">-- বেছে নিন --</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+          <option>O+</option><option>O-</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>এলাকা / ঠিকানা *</label>
+        <input type="text" id="reg-area" placeholder="যেমন: মিরপুর, ঢাকা">
+      </div>
+      <div class="form-group">
+        <label>পাসওয়ার্ড *</label>
+        <input type="password" id="reg-pass" placeholder="পাসওয়ার্ড">
+      </div>
+      <div class="form-group">
+        <label>পাসওয়ার্ড নিশ্চিত করুন *</label>
+        <input type="password" id="reg-pass2" placeholder="পুনরায় পাসওয়ার্ড">
+      </div>
+    </div>
+    <button class="btn-primary" onclick="registerDonor()">✅ রেজিস্ট্রেশন করুন</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="panel" id="panel-login">
+    <div class="section-title">🔑 ডোনার লগইন</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>ইমেইল</label>
+        <input type="email" id="login-email" placeholder="আপনার ইমেইল">
+      </div>
+      <div class="form-group full">
+        <label>পাসওয়ার্ড</label>
+        <input type="password" id="login-pass" placeholder="পাসওয়ার্ড">
+      </div>
+    </div>
+    <button class="btn-primary" onclick="loginDonor()">🔑 লগইন করুন</button>
+    <p style="text-align:center;margin-top:1rem;color:var(--muted);font-size:0.9rem">
+      নতুন? <a href="#" onclick="switchTab('register')" style="color:var(--red);font-weight:600">রেজিস্ট্রেশন করুন</a>
+    </p>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="panel" id="panel-search">
+    <div class="section-title">🔍 রক্তদাতা খুঁজুন</div>
+    <div class="search-row">
+      <select id="search-blood">
+        <option value="">সব রক্তের গ্রুপ</option>
+        <option>A+</option><option>A-</option>
+        <option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option>
+        <option>O+</option><option>O-</option>
+      </select>
+      <input type="text" id="search-area" placeholder="এলাকা / হাসপাতাল খুঁজুন...">
+      <button class="btn-search" onclick="searchDonors()">🔍 খুঁজুন</button>
+    </div>
+    <div id="search-results" class="results-grid">
+      <div class="no-results" style="grid-column:1/-1">
+        <span class="icon">🩸</span>
+        উপরে ফিল্টার দিয়ে রক্তদাতা খুঁজুন
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="panel" id="panel-profile">
+    <div id="profile-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // --- Data Helpers ---
+  const getDonors = () => JSON.parse(localStorage.getItem('lf_donors') || '[]');
+  const saveDonors = d => localStorage.setItem('lf_donors', JSON.stringify(d));
+  const getHospitals = () => JSON.parse(localStorage.getItem('lf_hospitals') || '[]');
+  const getCurrentDonor = () => JSON.parse(localStorage.getItem('lf_current_donor') || 'null');
+  const setCurrentDonor = d => localStorage.setItem('lf_current_donor', JSON.stringify(d));
+
+  function showToast(msg, color = '#27AE60') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.background = color; t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    const panels = ['register','login','search','profile'];
+    const idx = panels.indexOf(name);
+    document.querySelectorAll('.tab-btn')[idx]?.classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+    if(name === 'search') loadSearch();
+    if(name === 'profile') loadProfile();
+  }
+
+  function registerDonor() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const phone = document.getElementById('reg-phone').value.trim();
+    const blood = document.getElementById('reg-blood').value;
+    const area = document.getElementById('reg-area').value.trim();
+    const pass = document.getElementById('reg-pass').value;
+    const pass2 = document.getElementById('reg-pass2').value;
+
+    if(!name||!email||!phone||!blood||!area||!pass) return showToast('⚠️ সব তথ্য পূরণ করুন!','#E74C3C');
+    if(pass !== pass2) return showToast('❌ পাসওয়ার্ড মিলছে না!','#E74C3C');
+
+    const donors = getDonors();
+    if(donors.find(d => d.email === email)) return showToast('⚠️ এই ইমেইল আগেই নিবন্ধিত!','#E74C3C');
+
+    const donor = { id: Date.now(), name, email, phone, blood, area, pass, date: new Date().toLocaleDateString('bn-BD') };
+    donors.push(donor);
+    saveDonors(donors);
+    setCurrentDonor(donor);
+    showToast('✅ রেজিস্ট্রেশন সফল হয়েছে!');
+    document.getElementById('profileTab').style.display = '';
+    setTimeout(() => switchTab('profile'), 800);
+  }
+
+  function loginDonor() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-pass').value;
+    const donors = getDonors();
+    const donor = donors.find(d => d.email === email && d.pass === pass);
+    if(!donor) return showToast('❌ ইমেইল বা পাসওয়ার্ড ভুল!','#E74C3C');
+    setCurrentDonor(donor);
+    showToast('✅ লগইন সফল!');
+    document.getElementById('profileTab').style.display = '';
+    setTimeout(() => switchTab('profile'), 500);
+  }
+
+  function loadProfile() {
+    const donor = getCurrentDonor();
+    if(!donor) {
+      document.getElementById('profile-content').innerHTML = `
+        <div class="no-results"><span class="icon">🔑</span>
+        আগে লগইন করুন <br><br>
+        <button class="btn-primary" style="width:auto;padding:0.7rem 2rem" onclick="switchTab('login')">লগইন করুন</button></div>`;
+      return;
+    }
+    document.getElementById('profile-content').innerHTML = `
+      <div class="profile-card">
+        <div class="profile-avatar">👤</div>
+        <div class="profile-info">
+          <h3>${donor.name}</h3>
+          <p>📧 ${donor.email}</p>
+          <p>📱 ${donor.phone}</p>
+          <p>📍 ${donor.area}</p>
+        </div>
+        <div class="profile-blood">${donor.blood}<small>BLOOD GROUP</small></div>
+      </div>
+      <button class="btn-primary" onclick="logoutDonor()" style="background:linear-gradient(135deg,#7F8C8D,#636e72)">🚪 লগআউট</button>
+    `;
+  }
+
+  function logoutDonor() {
+    localStorage.removeItem('lf_current_donor');
+    document.getElementById('profileTab').style.display = 'none';
+    showToast('👋 লগআউট হয়েছে');
+    switchTab('login');
+  }
+
+  function loadSearch() {
+    searchDonors();
+  }
+
+  function searchDonors() {
+    const blood = document.getElementById('search-blood').value;
+    const area = document.getElementById('search-area').value.toLowerCase();
+    const donors = getDonors();
+    const hospitals = getHospitals();
+
+    let results = donors.filter(d => {
+      const bloodMatch = !blood || d.blood === blood;
+      const areaMatch = !area || d.area.toLowerCase().includes(area) || d.name.toLowerCase().includes(area);
+      return bloodMatch && areaMatch;
+    });
+
+    const container = document.getElementById('search-results');
+    if(!results.length) {
+      container.innerHTML = `<div class="no-results" style="grid-column:1/-1"><span class="icon">😔</span>এই রক্তের গ্রুপ বা এলাকায় কোনো ডোনার পাওয়া যায়নি।</div>`;
+      return;
+    }
+
+    container.innerHTML = results.map(d => {
+      const hosp = hospitals.find(h => h.area && d.area.toLowerCase().includes(h.area.toLowerCase()));
+      return `
+      <div class="result-card">
+        <div class="blood-badge">${d.blood}</div>
+        <div class="result-name">${d.name}</div>
+        <div class="result-detail">📱 ${d.phone}</div>
+        <div class="result-detail">📍 ${d.area}</div>
+        ${hosp ? `<div class="result-hospital">🏥 ${hosp.name}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  // Init
+  window.onload = () => {
+    const donor = getCurrentDonor();
+    if(donor) {
+      document.getElementById('profileTab').style.display = '';
+      switchTab('profile');
+    }
+  };
+</script>
+<script src="/js/api.js"></script>
+<script src="/js/certificate.js"></script>
+</body>
+</html>

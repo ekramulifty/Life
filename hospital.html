@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeFlow | Hospital Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0A7373;--teal-deep:#044A4A;--teal-light:#0E9090;--cream:#F0F9F9;--warm:#E8F5F5;--dark:#021A1A;--text:#0D2D2D;--muted:#4A7878;--gold:#F5A623;--red:#C0392B;--white:#FFFFFF;--success:#27AE60;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 15% 30%,rgba(10,115,115,0.07) 0%,transparent 55%),radial-gradient(ellipse at 85% 70%,rgba(4,74,74,0.05) 0%,transparent 55%);pointer-events:none;z-index:0;}
+nav{background:linear-gradient(135deg,var(--teal-deep),var(--teal));padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:70px;box-shadow:0 4px 24px rgba(4,74,74,0.3);position:sticky;top:0;z-index:100;}
+.nav-brand{display:flex;align-items:center;gap:12px;font-family:'Playfair Display',serif;color:white;font-size:1.5rem;font-weight:900;text-decoration:none;}
+.nav-brand span{color:var(--gold);}
+.nav-links{display:flex;gap:0.5rem;align-items:center;}
+.nav-links a{color:rgba(255,255,255,0.85);text-decoration:none;font-size:0.88rem;font-weight:500;padding:0.4rem 0.9rem;border-radius:20px;transition:all 0.2s;}
+.nav-links a:hover{background:rgba(255,255,255,0.15);}
+.nav-links a.active{background:rgba(255,255,255,0.2);}
+.nav-user-badge{display:flex;align-items:center;gap:0.5rem;color:white;font-size:0.88rem;font-weight:500;padding:0.4rem 0.9rem;border-radius:20px;background:rgba(255,255,255,0.2);}
+
+.hero{position:relative;z-index:1;padding:2.5rem 2rem;text-align:center;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);color:var(--teal-deep);margin-bottom:0.5rem;}
+.hero p{color:var(--muted);}
+
+.stats-bar{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;max-width:800px;margin:0 auto 1.5rem;padding:0 1.5rem;position:relative;z-index:1;}
+.stat-card{background:white;border-radius:16px;padding:1.2rem 2rem;text-align:center;flex:1;min-width:130px;box-shadow:0 4px 20px rgba(0,0,0,0.07);border-bottom:4px solid var(--teal);}
+.stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--teal);display:block;}
+.stat-label{font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;}
+
+/* TABS */
+.tab-container{max-width:1100px;margin:0 auto;padding:0 1.5rem 4rem;position:relative;z-index:1;}
+.tabs{display:flex;background:white;border-radius:16px 16px 0 0;overflow:hidden;border:1px solid rgba(10,115,115,0.12);border-bottom:none;}
+.tab-btn{flex:1;padding:1rem 0.5rem;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.88rem;font-weight:600;background:var(--warm);color:var(--muted);transition:all 0.3s;border-bottom:3px solid transparent;display:flex;align-items:center;justify-content:center;gap:0.4rem;}
+.tab-btn.active{background:white;color:var(--teal);border-bottom:3px solid var(--teal);}
+.tab-btn:hover:not(.active){background:rgba(10,115,115,0.04);}
+.panel{background:white;border-radius:0 0 16px 16px;padding:2.5rem;display:none;border:1px solid rgba(10,115,115,0.12);border-top:none;box-shadow:0 8px 40px rgba(0,0,0,0.07);animation:fadeUp 0.3s ease;}
+.panel.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.section-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--teal-deep);margin-bottom:1.5rem;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.form-group{display:flex;flex-direction:column;gap:0.4rem;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:0.78rem;font-weight:600;color:var(--dark);text-transform:uppercase;letter-spacing:0.05em;}
+input,select,textarea{border:1.5px solid #B2DFDF;border-radius:10px;padding:0.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.95rem;color:var(--text);background:var(--cream);outline:none;transition:all 0.2s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);background:white;box-shadow:0 0 0 3px rgba(10,115,115,0.08);}
+textarea{resize:vertical;min-height:80px;}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:white;border:none;padding:0.9rem 2rem;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.25s;box-shadow:0 4px 16px rgba(10,115,115,0.35);width:100%;margin-top:1rem;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(10,115,115,0.4);}
+.btn-cancel{background:rgba(192,57,43,0.1);color:var(--red);border:1.5px solid rgba(192,57,43,0.3);padding:0.5rem 1.2rem;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:600;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.btn-cancel:hover{background:var(--red);color:white;}
+.link-btn{color:var(--teal);font-weight:600;cursor:pointer;text-decoration:none;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:0.9rem;}
+
+/* REQUEST CARDS */
+.request-card{border-radius:14px;padding:1.5rem;border:1.5px solid rgba(10,115,115,0.12);margin-bottom:1.2rem;background:var(--cream);transition:all 0.2s;}
+.request-card:hover{border-color:var(--teal);box-shadow:0 6px 20px rgba(0,0,0,0.07);}
+.request-header{display:flex;align-items:center;gap:1rem;margin-bottom:0.8rem;flex-wrap:wrap;}
+.req-blood{width:52px;height:52px;background:linear-gradient(135deg,var(--red),#8B0000);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:white;flex-shrink:0;}
+.req-title{font-weight:700;font-size:1rem;}
+.req-detail{font-size:0.83rem;color:var(--muted);margin-top:0.2rem;}
+.req-status{margin-left:auto;padding:0.3rem 0.9rem;border-radius:999px;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;}
+.status-pending{background:rgba(245,158,11,0.15);color:#D97706;}
+.status-accepted{background:rgba(16,185,129,0.15);color:#059669;}
+.status-completed{background:rgba(16,185,129,0.2);color:#047857;}
+.status-cancelled{background:rgba(107,114,128,0.1);color:#6B7280;}
+.req-urgency-critical{border-left:4px solid #EF4444;}
+.req-urgency-urgent{border-left:4px solid #F59E0B;}
+.req-urgency-normal{border-left:4px solid #10B981;}
+
+/* DONOR CARDS */
+.donors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.4rem;}
+.donor-card{background:white;border-radius:16px;padding:1.6rem;border:1.5px solid rgba(10,115,115,0.1);transition:all 0.25s;}
+.donor-card:hover{border-color:var(--teal);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,0.09);}
+.card-top{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem;}
+.blood-circle{width:52px;height:52px;background:linear-gradient(135deg,var(--red),#8B0000);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:white;flex-shrink:0;}
+.card-name{font-weight:600;font-size:1rem;margin-bottom:0.2rem;}
+.card-detail{font-size:0.82rem;color:var(--muted);}
+.avail-badge{display:inline-block;padding:0.2rem 0.5rem;border-radius:999px;font-size:0.72rem;font-weight:600;}
+.avail-yes{background:rgba(39,174,96,0.1);color:var(--success);}
+.avail-no{background:rgba(192,57,43,0.08);color:var(--red);}
+
+/* BLOOD STOCK */
+.stock-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.stock-card{background:var(--cream);border-radius:14px;padding:1.2rem;text-align:center;border:2px solid rgba(10,115,115,0.1);transition:all 0.2s;}
+.stock-card:hover{border-color:var(--teal);}
+.stock-blood{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--red);}
+.stock-bags{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--teal);}
+.stock-label{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;}
+.stock-level{height:6px;border-radius:999px;background:rgba(10,115,115,0.1);margin:0.6rem 0 0.3rem;overflow:hidden;}
+.stock-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width 0.8s ease;}
+.stock-low{background:linear-gradient(90deg,var(--red),#F59E0B);}
+
+/* FILTER BAR */
+.filter-bar{background:var(--warm);border-radius:14px;padding:1.2rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.5rem;}
+.filter-group{display:flex;flex-direction:column;gap:0.3rem;flex:1;min-width:120px;}
+.filter-group label{font-size:0.72rem;font-weight:600;text-transform:uppercase;color:var(--teal-deep);letter-spacing:0.04em;}
+.btn-filter{background:var(--teal);color:white;border:none;padding:0.7rem 1.5rem;border-radius:10px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.9rem;transition:all 0.2s;align-self:flex-end;white-space:nowrap;}
+.btn-filter:hover{background:var(--teal-deep);}
+.no-results{text-align:center;padding:3rem;color:var(--muted);}
+.no-results .icon{font-size:3rem;display:block;margin-bottom:1rem;}
+
+/* PROFILE */
+.profile-card{background:linear-gradient(135deg,var(--teal-deep),var(--teal));border-radius:20px;padding:2rem;color:white;display:flex;gap:1.5rem;align-items:center;margin-bottom:2rem;flex-wrap:wrap;}
+.profile-avatar{width:70px;height:70px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0;}
+.profile-info h3{font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:0.3rem;}
+.profile-info p{opacity:0.85;font-size:0.9rem;margin:0.15rem 0;}
+
+@media(max-width:768px){.form-grid,.stock-grid{grid-template-columns:1fr 1fr;}.donors-grid{grid-template-columns:1fr;}.tabs{flex-wrap:wrap;}.stats-bar{gap:0.8rem;}.stat-card{padding:1rem;}.filter-bar{flex-direction:column;}}
+@media(max-width:480px){.stock-grid,.form-grid{grid-template-columns:1fr;}.nav-links a:not(.nav-user-badge){display:none;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">🩸 Life<span>Flow</span></a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/donor">Donor</a>
+    <a href="/hospital" class="active">Hospital</a>
+    <div id="nav-user-area"></div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>🏥 Hospital Portal</h1>
+  <p>জরুরি রক্তের রিকোয়েস্ট করুন এবং ডোনার খুঁজুন।</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card"><span class="stat-num" id="stat-donors">—</span><span class="stat-label">ডোনার</span></div>
+  <div class="stat-card"><span class="stat-num" id="stat-bags">—</span><span class="stat-label">রক্তের ব্যাগ</span></div>
+  <div class="stat-card"><span class="stat-num" id="stat-pending">—</span><span class="stat-label">পেন্ডিং রিকোয়েস্ট</span></div>
+</div>
+
+<div class="tab-container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('login')" id="tab-login">🔑 লগইন</button>
+    <button class="tab-btn" onclick="switchTab('register')" id="tab-register">📝 রেজিস্ট্রেশন</button>
+    <button class="tab-btn" onclick="switchTab('request')" id="tab-request">🚨 রিকোয়েস্ট</button>
+    <button class="tab-btn" onclick="switchTab('my-requests')" id="tab-my-requests">📋 আমার রিকোয়েস্ট</button>
+    <button class="tab-btn" onclick="switchTab('donors')" id="tab-donors">🔍 ডোনার খুঁজুন</button>
+    <button class="tab-btn" onclick="switchTab('stock')" id="tab-stock">🩸 Blood Stock</button>
+    <button class="tab-btn" onclick="switchTab('profile')" id="tab-profile" style="display:none">🏥 প্রোফাইল</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="panel active" id="panel-login">
+    <div class="section-title">🔑 হাসপাতাল লগইন</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>ইমেইল</label><input type="email" id="login-email" placeholder="hospital@example.com"></div>
+      <div class="form-group full"><label>পাসওয়ার্ড</label><input type="password" id="login-pass" placeholder="পাসওয়ার্ড" onkeydown="if(event.key==='Enter')loginHospital()"></div>
+    </div>
+    <button class="btn-primary" onclick="loginHospital()">🔑 লগইন করুন</button>
+    <p style="text-align:center;margin-top:1rem;color:var(--muted);font-size:0.9rem">
+      নতুন হাসপাতাল? <button class="link-btn" onclick="switchTab('register')">রেজিস্ট্রেশন করুন</button>
+    </p>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="panel" id="panel-register">
+    <div class="section-title">📝 হাসপাতাল রেজিস্ট্রেশন</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>হাসপাতালের নাম *</label><input type="text" id="reg-hospname" placeholder="হাসপাতালের সম্পূর্ণ নাম"></div>
+      <div class="form-group"><label>যোগাযোগকারীর নাম *</label><input type="text" id="reg-name" placeholder="দায়িত্বপ্রাপ্ত ব্যক্তির নাম"></div>
+      <div class="form-group"><label>ইমেইল *</label><input type="email" id="reg-email" placeholder="hospital@example.com"></div>
+      <div class="form-group"><label>ফোন *</label><input type="tel" id="reg-phone" placeholder="01XXXXXXXXX"></div>
+      <div class="form-group"><label>এলাকা *</label><input type="text" id="reg-area" placeholder="যেমন: মিরপুর, ঢাকা"></div>
+      <div class="form-group full"><label>ঠিকানা</label><input type="text" id="reg-address" placeholder="সম্পূর্ণ ঠিকানা"></div>
+      <div class="form-group"><label>লাইসেন্স নম্বর</label><input type="text" id="reg-license" placeholder="DGHS-XXXXX"></div>
+      <div class="form-group"><label>পাসওয়ার্ড *</label><input type="password" id="reg-pass" placeholder="কমপক্ষে ৬ অক্ষর"></div>
+    </div>
+    <button class="btn-primary" onclick="registerHospital()">✅ রেজিস্ট্রেশন করুন</button>
+  </div>
+
+  <!-- EMERGENCY REQUEST -->
+  <div class="panel" id="panel-request">
+    <div class="section-title">🚨 জরুরি রক্তের রিকোয়েস্ট</div>
+    <div id="auth-required-msg" style="display:none" class="no-results"><span class="icon">🔑</span>এই ফিচার ব্যবহার করতে আগে লগইন করুন।<br><br><button class="btn-primary" style="width:auto;padding:0.7rem 2rem" onclick="switchTab('login')">লগইন করুন</button></div>
+    <div id="request-form">
+      <div class="form-grid">
+        <div class="form-group"><label>রোগীর নাম *</label><input type="text" id="req-patient" placeholder="রোগীর নাম"></div>
+        <div class="form-group"><label>রক্তের গ্রুপ *</label>
+          <select id="req-blood">
+            <option value="">বেছে নিন</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </div>
+        <div class="form-group"><label>প্রয়োজনীয় ব্যাগ *</label><input type="number" id="req-units" min="1" max="20" placeholder="ব্যাগ সংখ্যা" value="1"></div>
+        <div class="form-group"><label>জরুরি মাত্রা *</label>
+          <select id="req-urgency">
+            <option value="urgent">🟡 আর্জেন্ট</option>
+            <option value="critical">🔴 ক্রিটিক্যাল</option>
+            <option value="normal">🟢 সাধারণ</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>অতিরিক্ত তথ্য</label><textarea id="req-notes" placeholder="অপারেশনের ধরন, রোগীর অবস্থা ইত্যাদি..."></textarea></div>
+      </div>
+      <button class="btn-primary" onclick="submitRequest()">🚨 জরুরি রিকোয়েস্ট পাঠান</button>
+    </div>
+  </div>
+
+  <!-- MY REQUESTS -->
+  <div class="panel" id="panel-my-requests">
+    <div class="section-title">📋 আমার রিকোয়েস্ট</div>
+    <div id="my-requests-list"><p style="color:var(--muted);text-align:center;padding:2rem">লোড হচ্ছে...</p></div>
+  </div>
+
+  <!-- DONOR SEARCH -->
+  <div class="panel" id="panel-donors">
+    <div class="section-title">🔍 রক্তদাতা খুঁজুন</div>
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>রক্তের গ্রুপ</label>
+        <select id="f-blood">
+          <option value="">সব গ্রুপ</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>এলাকা</label>
+        <input type="text" id="f-area" placeholder="এলাকার নাম..." onkeydown="if(event.key==='Enter')filterDonors()">
+      </div>
+      <div class="filter-group">
+        <label>নাম</label>
+        <input type="text" id="f-name" placeholder="ডোনারের নাম..." onkeydown="if(event.key==='Enter')filterDonors()">
+      </div>
+      <button class="btn-filter" onclick="filterDonors()">🔍 ফিল্টার</button>
+      <button class="btn-filter" onclick="clearFilter()" style="background:var(--muted)">↺ রিসেট</button>
+    </div>
+    <div id="donors-grid" class="donors-grid"></div>
+  </div>
+
+  <!-- BLOOD STOCK -->
+  <div class="panel" id="panel-stock">
+    <div class="section-title">🩸 Live Blood Stock</div>
+    <div id="stock-grid" class="stock-grid"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="panel" id="panel-profile">
+    <div id="profile-content"></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+let currentHospital = null;
+
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'donors') filterDonors();
+  if (name === 'stock') loadStock();
+  if (name === 'my-requests') loadMyRequests();
+  if (name === 'profile') renderProfile();
+  if (name === 'request') checkRequestAuth();
+}
+
+function checkRequestAuth() {
+  const u = api.getUser();
+  if (!u || u.role !== 'hospital') {
+    document.getElementById('auth-required-msg').style.display = '';
+    document.getElementById('request-form').style.display = 'none';
+  } else {
+    document.getElementById('auth-required-msg').style.display = 'none';
+    document.getElementById('request-form').style.display = '';
+  }
+}
+
+async function loginHospital() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if (!email || !pass) return showToast('⚠️ ইমেইল ও পাসওয়ার্ড দিন!', 'error');
+  try {
+    const res = await api.login(email, pass);
+    if (res.user.role !== 'hospital') return showToast('❌ এই ইমেইল হাসপাতাল অ্যাকাউন্ট নয়।', 'error');
+    api.setAuth(res.token, res.user);
+    currentHospital = res.user;
+    showToast('✅ লগইন সফল!', 'success');
+    document.getElementById('tab-profile').style.display = '';
+    updateNavUser();
+    setTimeout(() => switchTab('profile'), 500);
+  } catch(e) {
+    showToast('❌ ' + e.message, 'error');
+  }
+}
+
+async function registerHospital() {
+  const data = {
+    hospitalName: document.getElementById('reg-hospname').value.trim(),
+    name: document.getElementById('reg-name').value.trim(),
+    email: document.getElementById('reg-email').value.trim(),
+    phone: document.getElementById('reg-phone').value.trim(),
+    area: document.getElementById('reg-area').value.trim(),
+    hospitalAddress: document.getElementById('reg-address').value.trim(),
+    licenseNumber: document.getElementById('reg-license').value.trim(),
+    password: document.getElementById('reg-pass').value,
+  };
+  if (!data.hospitalName || !data.name || !data.email || !data.phone || !data.password) return showToast('⚠️ সব তথ্য পূরণ করুন!', 'error');
+  try {
+    const res = await api.registerHospital(data);
+    api.setAuth(res.token, res.user);
+    currentHospital = res.user;
+    showToast('✅ রেজিস্ট্রেশন সফল!', 'success');
+    document.getElementById('tab-profile').style.display = '';
+    updateNavUser();
+    setTimeout(() => switchTab('profile'), 700);
+  } catch(e) {
+    showToast('❌ ' + e.message, 'error');
+  }
+}
+
+async function submitRequest() {
+  const u = api.getUser();
+  if (!u || u.role !== 'hospital') return showToast('⚠️ আগে লগইন করুন।', 'error');
+  const data = {
+    patientName: document.getElementById('req-patient').value.trim(),
+    bloodGroup: document.getElementById('req-blood').value,
+    unitsNeeded: parseInt(document.getElementById('req-units').value),
+    urgency: document.getElementById('req-urgency').value,
+    notes: document.getElementById('req-notes').value.trim(),
+  };
+  if (!data.patientName || !data.bloodGroup || !data.unitsNeeded) return showToast('⚠️ রোগীর নাম, রক্তের গ্রুপ ও ব্যাগ সংখ্যা আবশ্যক!', 'error');
+  try {
+    await api.createRequest(data);
+    showToast('🚨 জরুরি রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন দ্রুত ব্যবস্থা নেবেন।', 'success');
+    document.getElementById('req-patient').value = '';
+    document.getElementById('req-blood').value = '';
+    document.getElementById('req-units').value = '1';
+    document.getElementById('req-notes').value = '';
+    loadStats();
+  } catch(e) {
+    showToast('❌ ' + e.message, 'error');
+  }
+}
+
+async function loadMyRequests() {
+  const container = document.getElementById('my-requests-list');
+  const u = api.getUser();
+  if (!u || u.role !== 'hospital') {
+    container.innerHTML = '<div class="no-results"><span class="icon">🔑</span>লগইন করে রিকোয়েস্ট দেখুন।<br><br><button class="btn-primary" style="width:auto;padding:0.7rem 2rem" onclick="switchTab(\'login\')">লগইন করুন</button></div>';
+    return;
+  }
+  try {
+    const res = await api.getMyRequests();
+    if (!res.data?.length) {
+      container.innerHTML = '<div class="no-results"><span class="icon">📋</span>কোনো রিকোয়েস্ট নেই।</div>';
+      return;
+    }
+    container.innerHTML = res.data.map(r => `
+      <div class="request-card req-urgency-${r.urgency}">
+        <div class="request-header">
+          <div class="req-blood">${r.bloodGroup}</div>
+          <div>
+            <div class="req-title">রোগী: ${r.patientName}</div>
+            <div class="req-detail">💉 ${r.unitsNeeded} ব্যাগ • ${formatDate(r.createdAt)}</div>
+            ${r.notes ? `<div class="req-detail">📝 ${r.notes}</div>` : ''}
+          </div>
+          <span class="req-status status-${r.status}">${r.status === 'pending' ? '⏳ পেন্ডিং' : r.status === 'accepted' ? '✅ গৃহীত' : r.status === 'completed' ? '🎉 সম্পন্ন' : '❌ বাতিল'}</span>
+        </div>
+        ${r.status === 'pending' ? `<button class="btn-cancel" onclick="cancelRequest('${r._id}')">❌ বাতিল করুন</button>` : ''}
+      </div>`).join('');
+  } catch(e) {
+    container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem">লোড হয়নি।</p>';
+  }
+}
+
+async function cancelRequest(id) {
+  if (!confirm('সত্যিই বাতিল করবেন?')) return;
+  try {
+    await api.cancelRequest(id);
+    showToast('রিকোয়েস্ট বাতিল হয়েছে।');
+    loadMyRequests();
+  } catch(e) {
+    showToast('❌ ' + e.message, 'error');
+  }
+}
+
+async function filterDonors() {
+  const blood = document.getElementById('f-blood').value;
+  const area = document.getElementById('f-area').value.trim();
+  const name = document.getElementById('f-name').value.trim();
+  try {
+    const params = {};
+    if (blood) params.bloodGroup = blood;
+    if (area) params.area = area;
+    if (name) params.name = name;
+    const res = await api.getDonors(params);
+    const grid = document.getElementById('donors-grid');
+    if (!res.data?.length) {
+      grid.innerHTML = '<div class="no-results" style="grid-column:1/-1"><span class="icon">😔</span>কোনো ডোনার পাওয়া যায়নি।</div>';
+      return;
+    }
+    grid.innerHTML = res.data.map(d => `
+      <div class="donor-card">
+        <div class="card-top">
+          <div class="blood-circle">${d.bloodGroup}</div>
+          <div>
+            <div class="card-name">${d.name} <span class="avail-badge ${d.eligibility.eligible ? 'avail-yes' : 'avail-no'}">${d.eligibility.eligible ? '✅ উপলব্ধ' : '⏳ অপেক্ষায়'}</span></div>
+            <div class="card-detail">📱 ${d.phone}</div>
+            <div class="card-detail">📧 ${d.email}</div>
+          </div>
+        </div>
+        <div class="card-detail">📍 ${d.area}</div>
+        ${!d.eligibility.eligible ? `<div class="card-detail" style="color:var(--red);font-size:0.8rem">⏳ ${d.eligibility.daysLeft} দিন পরে উপলব্ধ</div>` : ''}
+      </div>`).join('');
+  } catch(e) {}
+}
+
+function clearFilter() {
+  document.getElementById('f-blood').value = '';
+  document.getElementById('f-area').value = '';
+  document.getElementById('f-name').value = '';
+  filterDonors();
+}
+
+async function loadStock() {
+  try {
+    const res = await api.getInventory();
+    const grid = document.getElementById('stock-grid');
+    grid.innerHTML = res.data.map(item => {
+      const pct = Math.min((item.bags / 20) * 100, 100);
+      const low = item.bags < 3;
+      return `
+        <div class="stock-card">
+          <div class="stock-blood">${item.bloodGroup}</div>
+          <div class="stock-bags">${item.bags}</div>
+          <div class="stock-label">ব্যাগ উপলব্ধ</div>
+          <div class="stock-level"><div class="stock-bar ${low ? 'stock-low' : ''}" style="width:${pct}%"></div></div>
+          <div style="font-size:0.72rem;color:var(--muted)">👤 ${item.eligibleDonors} ডোনার প্রস্তুত</div>
+          ${low ? '<div style="font-size:0.72rem;color:var(--red);font-weight:700;margin-top:0.3rem">⚠️ কম স্টক</div>' : ''}
+        </div>`;
+    }).join('');
+  } catch(e) {}
+}
+
+async function loadStats() {
+  try {
+    const [donors, inv] = await Promise.all([api.getDonors(), api.getInventory()]);
+    document.getElementById('stat-donors').textContent = donors.data?.length || 0;
+    const totalBags = inv.data?.reduce((a, b) => a + b.bags, 0) || 0;
+    document.getElementById('stat-bags').textContent = totalBags;
+    const active = await api.getActiveRequests();
+    document.getElementById('stat-pending').textContent = active.data?.length || 0;
+  } catch(e) {}
+}
+
+function renderProfile() {
+  const u = api.getUser();
+  if (!u || u.role !== 'hospital') {
+    document.getElementById('profile-content').innerHTML = '<div class="no-results"><span class="icon">🔑</span>লগইন করুন।<br><br><button class="btn-primary" style="width:auto;padding:0.7rem 2rem" onclick="switchTab(\'login\')">লগইন করুন</button></div>';
+    return;
+  }
+  document.getElementById('profile-content').innerHTML = `
+    <div class="profile-card">
+      <div class="profile-avatar">🏥</div>
+      <div class="profile-info">
+        <h3>${u.hospitalName || u.name}</h3>
+        <p>👤 ${u.name}</p>
+        <p>📧 ${u.email}</p>
+        <p>📱 ${u.phone}</p>
+        ${u.hospitalAddress ? `<p>📍 ${u.hospitalAddress}</p>` : ''}
+      </div>
+    </div>
+    <button class="btn-primary" style="background:linear-gradient(135deg,#7F8C8D,#636e72)" onclick="logoutHospital()">🚪 লগআউট</button>
+  `;
+}
+
+function logoutHospital() {
+  api.clearAuth();
+  currentHospital = null;
+  document.getElementById('tab-profile').style.display = 'none';
+  document.getElementById('nav-user-area').innerHTML = '';
+  showToast('👋 লগআউট হয়েছে');
+  switchTab('login');
+}
+
+function updateNavUser() {
+  const u = api.getUser();
+  if (u) {
+    document.getElementById('nav-user-area').innerHTML = `<div class="nav-user-badge">🏥 ${u.hospitalName || u.name} <button onclick="logoutHospital()" style="background:rgba(255,255,255,0.2);border:none;color:white;padding:0.2rem 0.5rem;border-radius:8px;cursor:pointer;margin-left:0.5rem;font-size:0.8rem">Logout</button></div>`;
+  }
+}
+
+window.onload = () => {
+  loadStats();
+  filterDonors();
+  const u = api.getUser();
+  if (u && u.role === 'hospital') {
+    currentHospital = u;
+    document.getElementById('tab-profile').style.display = '';
+    updateNavUser();
+    switchTab('profile');
+  }
+}
+</script>
+<script src="/js/api.js"></script>
+</body>
+</html>
